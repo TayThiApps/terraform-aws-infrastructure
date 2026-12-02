@@ -1,0 +1,20 @@
+# Copy to terraform.tfvars and adjust for your environment.
+# The real terraform.tfvars file is excluded from Git.
+
+aws_region = "us-east-1"
+
+vpc_cidr = "10.10.0.0/16"
+
+public_subnet_cidrs = [
+  "10.10.0.0/24"
+]
+
+private_subnet_cidrs = [
+  "10.10.1.0/24"
+]
+
+environment = "dev"
+
+# Use your own public IP in CIDR notation (for example, 203.0.113.10/32).
+# Do not use 0.0.0.0/0 for administrative access.
+admin_cidr = "203.0.113.10/32"
