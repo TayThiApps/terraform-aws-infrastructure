@@ -1,20 +1,16 @@
-# Copy to terraform.tfvars and adjust for your environment.
+# Copy this file to terraform.tfvars and customize the values.
 # The real terraform.tfvars file is excluded from Git.
 
-aws_region = "us-east-1"
+aws_region           = "us-east-1"
+project_name         = "terraform-aws-infrastructure"
+environment          = "dev"
+vpc_cidr             = "10.10.0.0/16"
+public_subnet_cidr   = "10.10.0.0/24"
+private_subnet_cidr  = "10.10.1.0/24"
 
-vpc_cidr = "10.10.0.0/16"
+# S3 bucket names are globally unique. Replace this example with your own name.
+bucket_name = "change-this-to-a-globally-unique-name"
 
-public_subnet_cidrs = [
-  "10.10.0.0/24"
-]
-
-private_subnet_cidrs = [
-  "10.10.1.0/24"
-]
-
-environment = "dev"
-
-# Use your own public IP in CIDR notation (for example, 203.0.113.10/32).
-# Do not use 0.0.0.0/0 for administrative access.
-admin_cidr = "203.0.113.10/32"
+additional_tags = {
+  Owner = "replace-with-your-team-or-alias"
+}
