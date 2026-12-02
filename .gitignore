@@ -1,0 +1,32 @@
+# Terraform working files
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Variable files and secrets
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI configuration
+.terraformrc
+terraform.rc
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+__MACOSX/
