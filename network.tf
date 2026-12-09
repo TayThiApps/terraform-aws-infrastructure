@@ -5,7 +5,7 @@ data "aws_availability_zones" "available" {
 module "networking" {
   source = "./modules/networking"
 
-  name                 = "${var.project_name}-${var.environment}"
+  name                 = local.name_prefix
   vpc_cidr             = var.vpc_cidr
   availability_zones   = slice(data.aws_availability_zones.available.names, 0, 2)
   public_subnet_cidrs  = var.public_subnet_cidrs

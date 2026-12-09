@@ -39,22 +39,34 @@ variable "private_subnet_cidrs" {
   default     = ["10.10.1.0/24", "10.10.3.0/24"]
 }
 
-variable "bucket_name" {
-  description = "Globally unique name for the private S3 application bucket."
-  type        = string
-
-  validation {
-    condition = (
-      length(var.bucket_name) >= 3 &&
-      length(var.bucket_name) <= 63 &&
-      can(regex("^[a-z0-9][a-z0-9.-]*[a-z0-9]$", var.bucket_name))
-    )
-    error_message = "bucket_name must be 3-63 characters, lowercase, and use only letters, numbers, dots, and hyphens; it must start and end with a letter or number."
-  }
-}
-
 variable "additional_tags" {
   description = "Additional tags to apply to supported resources."
   type        = map(string)
   default     = {}
+}
+
+variable "company_name" {
+  description = "Company or organization name."
+  type        = string
+
+  validation {
+    condition     = length(trimspace(var.company_name)) > 0
+    error_message = "Company name cannot be empty."
+  }
+}
+
+variable "company_code" {
+  description = "Short identifier used in resource naming."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9]([a-z0-9-]{0,6}[a-z0-9])$", var.company_code))
+    error_message = "Company code must contain 2-8 lowercase letters, numbers, or hyphens, and start and end with an alphanumeric character."
+  }
+}
+
+variable "owner" {
+  description = "Team or person responsible for the infrastructure."
+  type        = string
+  default     = "cloud-team"
 }

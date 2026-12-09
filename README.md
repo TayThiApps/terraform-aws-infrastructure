@@ -1,18 +1,56 @@
 # Terraform AWS Infrastructure
 
-A modular Infrastructure as Code project for building a secure AWS foundation with Terraform.
+A modular Infrastructure as Code project for building a secure AWS foundation using Terraform.
 
-**Current scope:** one VPC, a public subnet, an isolated private subnet, and a private S3 bucket module. This is the first refactored baseline, not a production-ready platform yet.
+The project is designed as a reusable infrastructure template. Company details, project settings, resource naming and common tags are managed centrally through Terraform variables and locals.
+
+**Current scope:** one VPC deployed across two Availability Zones, four subnets, Internet Gateway, route tables and a secure private S3 application bucket.
+
+This is a portfolio and learning project, not a production-ready platform.
 
 ## Architecture
 
-- VPC with DNS support enabled.
-- Public subnet routed to an Internet Gateway.
-- Private subnet with its own route table and **no internet route**.
-- S3 bucket with public access blocked, versioning enabled, server-side encryption, bucket-owner-enforced ownership, and a policy requiring TLS.
-- Common resource tags managed through Terraform.
+### Networking
 
-See [docs/architecture.md](docs/architecture.md) for the network view and current limitations.
+- One VPC with DNS support and DNS hostnames enabled.
+- Two Availability Zones, selected automatically from the first two available AZs in the configured AWS region.
+- Two public subnets, one per AZ.
+- Two private subnets, one per AZ.
+- One Internet Gateway attached to the VPC.
+- One shared public route table with a default route to the Internet Gateway.
+- Two private route tables, one per AZ.
+- Private subnets have no NAT Gateway or default internet route.
+- NAT Gateway is not included in the current implementation.
+
+### S3 application bucket
+
+The S3 module creates a private application bucket with:
+
+- S3 Block Public Access enabled.
+- Bucket versioning enabled.
+- Server-side encryption using AES-256.
+- Bucket-owner-enforced object ownership.
+- A bucket policy requiring secure transport (TLS).
+
+The bucket name is generated automatically using the company code, project name, environment and AWS account ID.
+
+### Company configuration and resource naming
+
+The infrastructure is configured centrally through `terraform.tfvars`.
+
+The following values control resource naming and common tags:
+
+- `company_name`: company or organization name.
+- `company_code`: short company identifier.
+- `owner`: responsible team or owner.
+- `project_name`: project identifier.
+- `environment`: deployment environment.
+
+Terraform generates a common resource name prefix and applies shared tags through `locals.tf`.
+
+Changing the configuration does not require modifying the networking or S3 modules.
+
+See [docs/architecture.md](docs/architecture.md) for the architecture and current limitations.
 
 ## Repository layout
 
@@ -20,8 +58,19 @@ See [docs/architecture.md](docs/architecture.md) for the network view and curren
 .
 ├── .github/workflows/terraform-ci.yml
 ├── docs/
+│   ├── README.md
+│   ├── architecture.md
+│   └── state-management.md
 ├── modules/
+│   ├── networking/
+│   │   ├── main.tf
+│   │   ├── outputs.tf
+│   │   └── variables.tf
 │   └── s3/
+│       ├── README.md
+│       ├── main.tf
+│       ├── outputs.tf
+│       └── variables.tf
 ├── .gitignore
 ├── locals.tf
 ├── main.tf
@@ -36,67 +85,34 @@ See [docs/architecture.md](docs/architecture.md) for the network view and curren
 ## Prerequisites
 
 - Terraform CLI 1.8 or later.
-- AWS CLI configured with a named profile, IAM Identity Center, or another approved credential method.
-- An AWS identity with permissions to create the VPC, networking resources, and S3 bucket used by this project.
+- AWS CLI configured with an approved credential method.
+- An AWS identity with permissions to inspect the AWS account and Availability Zones and create the VPC, networking resources and S3 bucket.
 
-Do not put AWS credentials in Terraform files or GitHub.
+Do not store AWS credentials, access keys or secrets in Terraform files or GitHub.
 
-## Deploy
+## Configuration
 
-1. Clone the repository.
-2. Create your local variable file:
-
-   ```bash
-   cp terraform.tfvars.example terraform.tfvars
-   ```
-
-3. Edit `terraform.tfvars`. In particular, choose an S3 bucket name that is globally unique.
-4. Authenticate to AWS outside the repository. For example, with a configured CLI profile:
-
-   ```bash
-   aws sso login --profile YOUR_PROFILE
-   export AWS_PROFILE=YOUR_PROFILE
-   ```
-
-5. Initialize, format, validate, and inspect the plan:
-
-   ```bash
-   terraform init
-   terraform fmt -recursive
-   terraform validate
-   terraform plan
-   ```
-
-6. Apply only after reviewing the plan and expected AWS charges:
-
-   ```bash
-   terraform apply
-   ```
-
-## Important network behavior
-
-The public subnet has a default route to the Internet Gateway. The private subnet is intentionally isolated: it has no NAT Gateway and no route to the public internet. Add NAT or VPC endpoints only when a workload requires them and the associated cost and security implications have been reviewed.
-
-## State management
-
-Terraform state is **local in this first iteration**. The S3 application bucket created by this project is not configured as the Terraform backend. See [docs/state-management.md](docs/state-management.md) before introducing remote state or collaborating on deployments.
-
-Never commit `.tfstate`, `.tfstate.backup`, real `.tfvars`, private keys, or the `.terraform/` directory.
-
-## CI checks
-
-GitHub Actions runs Terraform formatting and validation checks for pushes and pull requests. The validation workflow does not deploy infrastructure and does not need AWS credentials.
-
-## Deferred work
-
-The EC2 resources from the original exercise are not included yet. They depended on a pre-existing EC2 key pair and a configurable ingress rule that had been set to allow traffic from anywhere. Compute will be added after we design a safer access path (preferably AWS Systems Manager Session Manager) and explicit security-group rules.
-
-A remote S3 backend, state locking, multiple environments, reusable VPC modules, and deployment through GitHub Actions with OIDC are planned follow-up iterations.
-
-## Clean up
-
-Review the resources before destroying them. The S3 module intentionally does not force-delete bucket contents.
+Clone the repository:
 
 ```bash
-terraform destroy
+git clone https://github.com/TayThiApps/terraform-aws-infrastructure.git
+cd terraform-aws-infrastructure
 ```
+
+Create your local configuration file:
+
+```bash
+cp terraform.tfvars.example terraform.tfvars
+```
+
+Edit `terraform.tfvars` with your organization and project details.
+
+Example:
+
+```hcl
+company_name = "Example Corporation"
+company_code = "example"
+owner        = "Cloud Infrastructure Team"
+
+aws_region   = "us-east-1"
+project_name = "terraform-aws-in
