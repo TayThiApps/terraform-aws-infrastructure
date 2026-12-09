@@ -1,16 +1,16 @@
 output "vpc_id" {
   description = "ID of the VPC."
-  value       = aws_vpc.main.id
+  value       = module.networking.vpc_id
 }
 
-output "public_subnet_id" {
-  description = "ID of the public subnet."
-  value       = aws_subnet.public.id
+output "public_subnet_ids" {
+  description = "IDs of the public subnets."
+  value       = module.networking.public_subnet_ids
 }
 
-output "private_subnet_id" {
-  description = "ID of the isolated private subnet."
-  value       = aws_subnet.private.id
+output "private_subnet_ids" {
+  description = "IDs of the private subnets."
+  value       = module.networking.private_subnet_ids
 }
 
 output "application_bucket_name" {

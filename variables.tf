@@ -27,16 +27,16 @@ variable "vpc_cidr" {
   default     = "10.10.0.0/16"
 }
 
-variable "public_subnet_cidr" {
-  description = "IPv4 CIDR range for the public subnet."
-  type        = string
-  default     = "10.10.0.0/24"
+variable "public_subnet_cidrs" {
+  description = "IPv4 CIDR ranges for the two public subnets."
+  type        = list(string)
+  default     = ["10.10.0.0/24", "10.10.2.0/24"]
 }
 
-variable "private_subnet_cidr" {
-  description = "IPv4 CIDR range for the isolated private subnet."
-  type        = string
-  default     = "10.10.1.0/24"
+variable "private_subnet_cidrs" {
+  description = "IPv4 CIDR ranges for the two private subnets."
+  type        = list(string)
+  default     = ["10.10.1.0/24", "10.10.3.0/24"]
 }
 
 variable "bucket_name" {
