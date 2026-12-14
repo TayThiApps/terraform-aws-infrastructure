@@ -45,14 +45,14 @@ resource "aws_instance" "instance_a" {
     #!/bin/bash
     # Update system
     yum update -y
-    
+
     # Ensure SSM agent is running
     systemctl enable amazon-ssm-agent
     systemctl start amazon-ssm-agent
-    
+
     # Install useful tools
     yum install -y htop
-    
+
     # Set hostname
     hostnamectl set-hostname instance-a
   EOF
@@ -88,14 +88,14 @@ resource "aws_instance" "instance_b" {
     #!/bin/bash
     # Update system
     yum update -y
-    
+
     # Ensure SSM agent is running
     systemctl enable amazon-ssm-agent
     systemctl start amazon-ssm-agent
-    
+
     # Install useful tools
     yum install -y htop
-    
+
     # Set hostname
     hostnamectl set-hostname instance-b
   EOF
