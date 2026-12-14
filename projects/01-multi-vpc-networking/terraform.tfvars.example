@@ -11,7 +11,7 @@ aws_region   = "us-east-1"
 project_name = "terraform-aws-infrastructure"
 environment  = "dev"
 
-# Network configuration
+# VPC A network configuration (baseline)
 vpc_cidr = "10.10.0.0/16"
 
 public_subnet_cidrs = [
@@ -22,6 +22,19 @@ public_subnet_cidrs = [
 private_subnet_cidrs = [
   "10.10.1.0/24",
   "10.10.3.0/24"
+]
+
+# VPC B network configuration (Project 1)
+vpc_b_cidr = "10.20.0.0/16"
+
+vpc_b_public_subnet_cidrs = [
+  "10.20.0.0/24",
+  "10.20.2.0/24"
+]
+
+vpc_b_private_subnet_cidrs = [
+  "10.20.1.0/24",
+  "10.20.3.0/24"
 ]
 
 # Additional optional resource tags
