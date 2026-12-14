@@ -332,7 +332,7 @@ The `screenshots/` directory contains evidence collected during deployment and v
 - `01-taythi-forge-cloudfront.png` — Website served through CloudFront.
 - `02-cloudfront-distribution.png` — CloudFront distribution.
 - `03-s3-bucket-configuration.png` — S3 configuration.
-- - `04_1-s3-private-bucket-policy-oac.png`
+- `04_1-s3-private-bucket-policy-oac.png`
 - `04_2_-s3-private-bucket-policy-oac.png`
 - `04_3-s3-private-bucket-policy-oac.png` — S3 permissions, bucket policy and OAC configuration.
 - `04_4-s3-anonymous-access-denied.png` — Anonymous S3 access denied (HTTP 403).
