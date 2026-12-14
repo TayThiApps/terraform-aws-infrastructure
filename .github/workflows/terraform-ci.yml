@@ -3,24 +3,49 @@ name: Terraform checks
 on:
   pull_request:
     paths:
-      - "**/*.tf"
-      - "**/*.tfvars.example"
+      - "projects/**/*.tf"
+      - "projects/**/*.tfvars.example"
+      - "modules/**/*.tf"
       - ".github/workflows/terraform-ci.yml"
   push:
     branches:
       - main
     paths:
-      - "**/*.tf"
-      - "**/*.tfvars.example"
+      - "projects/**/*.tf"
+      - "projects/**/*.tfvars.example"
+      - "modules/**/*.tf"
       - ".github/workflows/terraform-ci.yml"
 
 permissions:
   contents: read
 
 jobs:
-  terraform:
-    name: Format and validate
+  detect-projects:
+    name: Detect projects with Terraform files
     runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.find-projects.outputs.projects }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Find projects with Terraform configurations
+        id: find-projects
+        run: |
+          # Find project directories containing .tf files
+          projects=$(find projects -name "*.tf" -type f | xargs -I {} dirname {} | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "projects=$projects" >> $GITHUB_OUTPUT
+          echo "Found projects: $projects"
+
+  terraform:
+    name: Validate
+    needs: detect-projects
+    if: ${{ needs.detect-projects.outputs.projects != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJson(needs.detect-projects.outputs.projects) }}
 
     steps:
       - name: Check out repository
@@ -31,11 +56,13 @@ jobs:
         with:
           terraform_version: 1.10.5
 
-      - name: Check formatting
+      - name: Check formatting (repository-wide)
         run: terraform fmt -check -recursive
 
-      - name: Initialize without a backend
+      - name: Initialize ${{ matrix.project }}
+        working-directory: ${{ matrix.project }}
         run: terraform init -backend=false
 
-      - name: Validate configuration
+      - name: Validate ${{ matrix.project }}
+        working-directory: ${{ matrix.project }}
         run: terraform validate

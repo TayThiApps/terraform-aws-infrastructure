@@ -70,3 +70,35 @@ variable "owner" {
   type        = string
   default     = "cloud-team"
 }
+
+# VPC B variables for Project 1
+variable "vpc_b_cidr" {
+  description = "IPv4 CIDR range for VPC B."
+  type        = string
+  default     = "10.20.0.0/16"
+}
+
+variable "vpc_b_public_subnet_cidrs" {
+  description = "IPv4 CIDR ranges for the two public subnets in VPC B."
+  type        = list(string)
+  default     = ["10.20.0.0/24", "10.20.2.0/24"]
+}
+
+variable "vpc_b_private_subnet_cidrs" {
+  description = "IPv4 CIDR ranges for the two private subnets in VPC B."
+  type        = list(string)
+  default     = ["10.20.1.0/24", "10.20.3.0/24"]
+}
+
+# EC2 instance variables
+variable "instance_type" {
+  description = "EC2 instance type for both instances."
+  type        = string
+  default     = "t4g.nano"
+}
+
+variable "enable_detailed_monitoring" {
+  description = "Enable detailed CloudWatch monitoring for EC2 instances."
+  type        = bool
+  default     = false
+}

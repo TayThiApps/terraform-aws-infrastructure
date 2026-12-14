@@ -1,28 +1,52 @@
 # Terraform AWS Infrastructure
 
-A modular Infrastructure as Code project for building a secure AWS foundation using Terraform.
+A modular Infrastructure as Code project for building secure AWS multi-VPC architectures using Terraform.
 
 The project is designed as a reusable infrastructure template. Company details, project settings, resource naming and common tags are managed centrally through Terraform variables and locals.
 
-**Current scope:** one VPC deployed across two Availability Zones, four subnets, Internet Gateway, route tables and a secure private S3 application bucket.
+**Current scope:** Two VPCs connected via VPC Peering, deployed across two Availability Zones each, eight subnets, Internet Gateways, route tables with peering routes, EC2 instances with Systems Manager access, security groups, IAM roles, and a secure private S3 application bucket.
 
 This is a portfolio and learning project, not a production-ready platform.
 
 ## Architecture
 
-### Networking
+### Multi-VPC Networking with VPC Peering
 
-- One VPC with DNS support and DNS hostnames enabled.
+**VPC A (`10.10.0.0/16`):**
 - Two Availability Zones, selected automatically from the first two available AZs in the configured AWS region.
 - Two public subnets, one per AZ.
 - Two private subnets, one per AZ.
 - One Internet Gateway attached to the VPC.
-- One shared public route table with a default route to the Internet Gateway.
-- Two private route tables, one per AZ.
-- Private subnets have no NAT Gateway or default internet route.
-- NAT Gateway is not included in the current implementation.
+- One shared public route table with a default route to the Internet Gateway and routes to VPC B.
+- Two private route tables, one per AZ, with routes to VPC B.
 
-### S3 application bucket
+**VPC B (`10.20.0.0/16`):**
+- Two Availability Zones.
+- Two public subnets, one per AZ.
+- Two private subnets, one per AZ.
+- One Internet Gateway attached to the VPC.
+- One shared public route table with a default route to the Internet Gateway and routes to VPC A.
+- Two private route tables, one per AZ, with routes to VPC A.
+
+**VPC Peering:**
+- Active VPC Peering connection between VPC A and VPC B.
+- Bidirectional routing configured in all route tables.
+- Cross-VPC connectivity verified with ICMP ping tests (0% packet loss).
+
+Private subnets have no NAT Gateway or default internet route.
+
+### EC2 Instances with Systems Manager Access
+
+Two Amazon Linux 2023 x86_64 EC2 instances (t3.micro), one in each VPC's public subnet:
+
+- **Instance placement:** Public subnets with public IPv4 addresses for cost-optimized SSM access via the internet.
+- **Remote access:** AWS Systems Manager Session Manager, avoiding SSH keys and SSH security group rules.
+- **IAM permissions:** Instance role with `AmazonSSMManagedInstanceCore` policy.
+- **Security groups:** Allow outbound HTTPS (443) for SSM and ICMP for connectivity testing.
+
+This design avoids the recurring costs of VPC interface endpoints and NAT Gateways.
+
+### S3 Application Bucket
 
 The S3 module creates a private application bucket with:
 
@@ -60,9 +84,18 @@ See [Architecture](architecture.md) for the architecture and current limitations
 ├── docs/
 │   ├── README.md
 │   ├── architecture.md
-│   └── state-management.md
+│   ├── state-management.md
+│   └── validation.md
 ├── modules/
 │   ├── networking/
+│   │   ├── main.tf
+│   │   ├── outputs.tf
+│   │   └── variables.tf
+│   ├── security-groups/
+│   │   ├── main.tf
+│   │   ├── outputs.tf
+│   │   └── variables.tf
+│   ├── iam/
 │   │   ├── main.tf
 │   │   ├── outputs.tf
 │   │   └── variables.tf
@@ -72,14 +105,17 @@ See [Architecture](architecture.md) for the architecture and current limitations
 │       ├── outputs.tf
 │       └── variables.tf
 ├── .gitignore
+├── ec2-instances.tf
 ├── locals.tf
 ├── main.tf
 ├── network.tf
+├── network-vpc-b.tf
 ├── outputs.tf
 ├── providers.tf
 ├── terraform.tfvars.example
 ├── variables.tf
-└── versions.tf
+├── versions.tf
+└── vpc-peering.tf
 ```
 
 ## Prerequisites
@@ -214,23 +250,27 @@ terraform apply
 
 The root configuration exposes:
 
-- VPC ID.
-- Public subnet IDs.
-- Private subnet IDs.
-- Application S3 bucket name.
-- Application S3 bucket ARN.
+- VPC A ID, subnet IDs, and route table IDs.
+- VPC B ID, subnet IDs, and route table IDs.
+- VPC Peering connection ID.
+- EC2 instance IDs and private IP addresses.
+- Security group IDs.
+- IAM instance role ARN.
+- Application S3 bucket name and ARN.
 
 These outputs allow other infrastructure components to consume the resources created by the modules.
 
-## Important network behavior
+## Important Network Behavior
 
-Public subnets have a default route to the Internet Gateway and automatically assign public IPv4 addresses to compatible instances launched in them.
+Public subnets have a default route to the Internet Gateway and routes to the peer VPC CIDR. They automatically assign public IPv4 addresses to compatible instances launched in them.
 
 A route to an Internet Gateway does not automatically make a workload publicly accessible. Public IP addressing and security-group or network ACL rules must also permit the intended traffic.
 
-Private subnets have their own route tables and no default route to the public internet.
+Private subnets have their own route tables with routes to the peer VPC CIDR but no default route to the public internet.
 
 No NAT Gateway is created. Workloads in private subnets therefore do not have default internet egress.
+
+VPC Peering enables bidirectional communication between instances in different VPCs.
 
 Add NAT Gateways or VPC endpoints only when required by a workload and after reviewing the associated cost and security implications.
 
@@ -257,26 +297,39 @@ GitHub Actions runs Terraform formatting and validation checks for pushes and pu
 
 The validation workflow does not deploy infrastructure and does not require AWS credentials.
 
-## Cost considerations
+## Cost Considerations
 
-The current architecture avoids NAT Gateways, EC2 instances and other compute resources.
+The infrastructure was deployed and tested, then destroyed to minimize costs.
 
-VPC networking components such as VPCs, subnets, route tables and Internet Gateways do not carry an hourly resource charge. S3 storage, requests and data transfer can still incur charges.
+When deployed, the main cost components are:
 
-Review AWS pricing and your available credits before deployment.
+- EC2 instances (t3.micro)
+- Public IPv4 addresses
+- VPC Peering data transfer (in-region)
+- S3 storage, requests, and data transfer
 
-## Deferred work
+The cost-optimized design avoids:
+- VPC interface endpoints
+- NAT Gateway
+- Transit Gateway
+
+Actual costs depend on deployment duration and usage. Review AWS pricing and your available credits before deployment.
+
+## Deferred Work
 
 The following capabilities are outside the current project scope:
 
-- EC2 workloads and secure remote administration using AWS Systems Manager Session Manager.
-- NAT Gateway configuration.
-- VPC Peering and Transit Gateway connectivity.
-- Security groups and workload-specific network policies.
-- Remote Terraform state and state locking.
-- Separate and isolated state management for multiple environments.
-- GitHub Actions deployment using OIDC.
-- Monitoring, alarms and operational automation.
+- Container workloads (ECS, EKS)
+- Load balancers and auto-scaling
+- NAT Gateway configuration
+- VPC endpoints
+- Transit Gateway connectivity
+- Application-level workloads and databases
+- Security groups for application-specific traffic
+- Remote Terraform state and state locking
+- Separate and isolated state management for multiple environments
+- GitHub Actions deployment using OIDC
+- Monitoring, alarms and operational automation
 
 These features can be introduced as separate project iterations.
 
