@@ -39,7 +39,7 @@ Shared:
 ## Cost Estimates
 
 **24/7 Operation:** ~$19.67/month
-**Stopped (EBS only):** $1.28/month  
+**Stopped (EBS only):** $1.28/month
 **Per 1-hour demo:** $0.03
 
 ## Next Steps
