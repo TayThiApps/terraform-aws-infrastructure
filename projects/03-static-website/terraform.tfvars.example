@@ -1,0 +1,14 @@
+# Company configuration
+company_name = "Example Corporation"
+company_code = "example"
+owner        = "Cloud Infrastructure Team"
+
+# AWS configuration
+aws_region = "us-east-1"
+
+# Project configuration
+project_name = "static-website"
+environment  = "prod"
+
+# Additional tags (optional)
+additional_tags = {}
