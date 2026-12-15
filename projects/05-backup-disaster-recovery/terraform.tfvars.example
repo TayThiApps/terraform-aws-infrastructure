@@ -1,0 +1,45 @@
+# =============================================================================
+# Project 5: Backup & Disaster Recovery - Example Configuration
+# =============================================================================
+# Copy this file to terraform.tfvars and adjust values as needed.
+#
+# IMPORTANT: Both enable_ec2 and enable_s3 default to false.
+# Enable only the components you need for your specific test.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Required Variables
+# -----------------------------------------------------------------------------
+
+company_name = "YourCompany"
+company_code = "yourco"
+
+# -----------------------------------------------------------------------------
+# Feature Flags - Enable Components as Needed
+# -----------------------------------------------------------------------------
+# CAUTION: Review cost warnings in outputs before enabling.
+# Resources may incur charges depending on your AWS account status.
+
+# EBS Snapshot Testing (EC2 + EBS volumes)
+enable_ec2 = false
+
+# S3 Versioning Testing
+enable_s3 = false
+
+# -----------------------------------------------------------------------------
+# Optional Overrides
+# -----------------------------------------------------------------------------
+
+# aws_region       = "us-east-1"
+# project_name     = "backup-dr"
+# environment      = "dev"
+# owner            = "cloud-team"
+
+# EC2 Configuration (only used if enable_ec2 = true)
+# instance_type    = "t4g.micro"
+# root_volume_size = 8
+# data_volume_size = 8
+
+# Default VPC Configuration (pre-configured for your account)
+# vpc_id    = "vpc-0272c009d3070bdfe"
+# subnet_id = "subnet-00abfb439d6f71b3b"
